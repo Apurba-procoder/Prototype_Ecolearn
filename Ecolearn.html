@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoLearn - Gamified Environmental Education Platform</title>
+    <style>
+        :root {
+            --color-green-dark: #2D5016;
+            --color-green: #4A7C59;
+            --color-green-light: #8CB369;
+            --color-orange: #F4A261;
+            --color-red: #E76F51;
+            --color-blue: #0095A5;
+            --color-bg: #F5FFF5;
+            --color-white: #FFFFFB;
+            --color-gray: #E8EAF6;
+            --color-txt: #274E3C;
+            --color-accent: #41A46C;
+            --color-gold: #FFD700;
+            --radius: 16px;
+            --shadow: 0 4px 16px rgba(74, 124, 89, 0.10);
+            --shadow-card: 0 2px 6px rgba(74,124,89,0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-txt);
+            line-height: 1.6;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Splash Screen */
+        #splash-screen {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(120deg, var(--color-green-light) 0%, var(--color-green) 100%);
+            color: var(--color-white);
+        }
+
+        .splash-content {
+            text-align: center;
+        }
+
+        .logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .logo h1 {
+            font-size: 3rem;
+            margin-bottom: 8px;
+        }
+
+        .logo p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--color-green);
+            border-top: 3px solid var(--color-white);
+            border-radius: 50%;
+            margin: 2em auto 0 auto;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Role Selection */
+        .container {
+            max-width: 500px;
+            margin: 32px auto;
+            padding: 20px;
+            background: var(--color-white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .role-selection-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .role-selection-content h2 {
+            color: var(--color-green-dark);
+            margin-bottom: 8px;
+        }
+
+        .role-selection-content p {
+            margin-bottom: 24px;
+            color: var(--color-txt);
+        }
+
+        .role-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .role-card {
+            padding: 20px;
+            background: var(--color-green-light);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            min-height: 140px;
+            user-select: none;
+            border: 2px solid transparent;
+        }
+
+        .role-card:hover {
+            transform: translateY(-2px);
+            background: var(--color-green);
+            color: var(--color-white);
+            border-color: var(--color-green-dark);
+        }
+
+        .role-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .role-card h3 {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .role-card p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Main App Styles */
+        #app {
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* Navigation */
+        .student-navbar {
+            background: var(--color-green-dark);
+            color: var(--color-white);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .student-navbar span {
+            font-size: 0.9rem;
+        }
+
+        .student-navbar b {
+            color: var(--color-gold);
+        }
+
+        .streak {
+            color: var(--color-orange);
+        }
+
+        .student-navbar button {
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .student-navbar button:hover {
+            background: var(--color-green-light);
+        }
+
+        /* Headers */
+        header {
+            background: var(--color-white);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--color-gray);
+        }
+
+        header h2 {
+            color: var(--color-green-dark);
+            font-size: 1.8rem;
+        }
+
+        .progress-ring {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--color-gold), var(--color-orange));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-white);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* Sections */
+        section {
+            padding: 20px;
+            margin-bottom: 10px;
+        }
+
+        section h3 {
+            color: var(--color-green-dark);
+            margin-bottom: 16px;
+        }
+
+        .recommended {
+            background: var(--color-green-light);
+            color: var(--color-white);
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        /* Buttons */
+        button {
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 5px 5px 5px 0;
+            transition: background 0.2s;
+            min-height: 44px;
+        }
+
+        button:hover {
+            background: var(--color-green);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* Module Tiles */
+        .modules-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .module-tile {
+            background: var(--color-white);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .module-tile:hover {
+            transform: translateY(-2px);
+            border-color: var(--color-accent);
+        }
+
+        .module-tile.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .module-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .module-tile h3 {
+            color: var(--color-green-dark);
+            margin-bottom: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--color-gray);
+            border-radius: 4px;
+            margin: 12px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar div {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-accent), var(--color-green-light));
+            transition: width 0.3s ease;
+        }
+
+        .difficulty {
+            display: inline-block;
+            background: var(--color-orange);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-right: 8px;
+        }
+
+        .status {
+            color: var(--color-txt);
+            font-size: 0.9rem;
+        }
+
+        .details {
+            font-size: 0.9rem;
+            color: var(--color-txt);
+            opacity: 0.8;
+        }
+
+        /* Badges */
+        .badges-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            padding: 20px;
+        }
+
+        .badge-card {
+            background: var(--color-white);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 2px solid var(--color-gold);
+        }
+
+        .badge-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .badge-title {
+            display: block;
+            font-weight: bold;
+            color: var(--color-green-dark);
+            margin-bottom: 8px;
+        }
+
+        .badge-id {
+            display: block;
+            color: var(--color-txt);
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+
+        .verified {
+            color: var(--color-accent);
+            font-weight: bold;
+        }
+
+        .badge-detail {
+            padding: 20px;
+            background: var(--color-white);
+            margin: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .badge-detail h3 {
+            color: var(--color-green-dark);
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge-detail ul {
+            list-style: none;
+            margin: 16px 0;
+        }
+
+        .badge-detail li {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--color-gray);
+        }
+
+        /* Tasks */
+        .tasks-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            padding: 20px;
+        }
+
+        .task-card {
+            background: var(--color-white);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            cursor: pointer;
+            transition: transform 0.2s;
+            border-left: 4px solid var(--color-accent);
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .task-card h4 {
+            color: var(--color-green-dark);
+            margin-bottom: 8px;
+        }
+
+        .task-card span {
+            display: block;
+            margin: 4px 0;
+            font-size: 0.9rem;
+        }
+
+        /* Lesson Content */
+        .lesson-content {
+            padding: 20px;
+            background: var(--color-white);
+            margin: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .media-placeholder {
+            background: var(--color-gray);
+            border-radius: var(--radius);
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--color-txt);
+            margin: 20px 0;
+            border: 2px dashed var(--color-accent);
+        }
+
+        /* Quiz Styles */
+        .quiz-content {
+            padding: 20px;
+            background: var(--color-white);
+            margin: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .quiz-content h3 {
+            color: var(--color-green-dark);
+            margin-bottom: 20px;
+        }
+
+        .quiz-content ul {
+            list-style: none;
+        }
+
+        .quiz-content li {
+            margin: 10px 0;
+        }
+
+        .quiz-content li button {
+            width: 100%;
+            text-align: left;
+            background: var(--color-gray);
+            color: var(--color-txt);
+        }
+
+        .quiz-content li button:hover {
+            background: var(--color-accent);
+            color: white;
+        }
+
+        /* Leaderboards */
+        nav {
+            padding: 20px;
+            background: var(--color-white);
+            border-bottom: 1px solid var(--color-gray);
+        }
+
+        nav button {
+            margin-right: 10px;
+            background: var(--color-gray);
+            color: var(--color-txt);
+        }
+
+        nav button:hover, nav button.active {
+            background: var(--color-accent);
+            color: white;
+        }
+
+        #lb-content {
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--color-white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--color-gray);
+        }
+
+        th {
+            background: var(--color-green-dark);
+            color: var(--color-white);
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: rgba(74, 124, 89, 0.05);
+        }
+
+        /* Back Buttons */
+        header button {
+            background: var(--color-gray);
+            color: var(--color-txt);
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        header button:hover {
+            background: var(--color-accent);
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .role-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                margin: 16px;
+                padding: 16px;
+            }
+            
+            .modules-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .student-navbar {
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+            
+            .badges-list,
+            .tasks-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo h1 {
+                font-size: 2rem;
+            }
+            
+            header h2 {
+                font-size: 1.4rem;
+            }
+            
+            section {
+                padding: 16px;
+            }
+            
+            .lesson-content,
+            .badge-detail {
+                margin: 10px;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="screen active">
+        <div class="splash-content">
+            <div class="logo">
+                <div class="logo-icon">🌱</div>
+                <h1>EcoLearn</h1>
+                <p>Gamified Environmental Education</p>
+                <p style="font-size: 0.9rem; margin-top: 8px;">Team: ECO QUEST | Aligned with NEP 2020</p>
+            </div>
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+
+    <!-- Role Selection Screen -->
+    <div id="role-selection" class="screen">
+        <div class="container">
+            <div class="role-selection-content">
+                <h2>Welcome to EcoLearn!</h2>
+                <p>Choose your role to get started with gamified environmental education</p>
+                <div class="role-cards">
+                    <div class="role-card" data-role="student">
+                        <div class="role-icon">👨‍🎓</div>
+                        <h3>Student</h3>
+                        <p>Learn, play, and take eco-action</p>
+                    </div>
+                    <div class="role-card" data-role="teacher">
+                        <div class="role-icon">👩‍🏫</div>
+                        <h3>Teacher</h3>
+                        <p>Create assignments and track progress</p>
+                    </div>
+                    <div class="role-card" data-role="admin">
+                        <div class="role-icon">👨‍💼</div>
+                        <h3>School Admin</h3>
+                        <p>Manage school and view reports</p>
+                    </div>
+                    <div class="role-card" data-role="ngo">
+                        <div class="role-icon">🤝</div>
+                        <h3>NGO Partner</h3>
+                        <p>Create campaigns and engage schools</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="screen">
+        <!-- Dynamic content will be injected here by JavaScript -->
+    </div>
+
+    <script>
+        // Application Data
+        const users = [
+            {
+                id: 1,
+                name: "Priya Sharma",
+                role: "student",
+                school: "Techno Main Salt Lake",
+                class: "10A",
+                ecoPoints: 1247,
+                streak: 7,
+                level: "Silver",
+                completedModules: ["Climate Change", "Waste Management"],
+                badges: ["Water Warrior - Level 2", "Green Guardian", "Quiz Master"]
+            },
+            {
+                id: 2,
+                name: "Rahul Verma",
+                role: "student",
+                school: "DPS Kolkata",
+                class: "9B",
+                ecoPoints: 892,
+                streak: 3,
+                level: "Bronze",
+                completedModules: ["Biodiversity"],
+                badges: ["Eco Explorer", "Tree Planter"]
+            },
+            {
+                id: 3,
+                name: "Anita Das",
+                role: "teacher",
+                school: "Techno Main Salt Lake",
+                department: "Environmental Science"
+            },
+            {
+                id: 4,
+                name: "Dr. Kumar",
+                role: "admin",
+                school: "Techno Main Salt Lake",
+                position: "Principal"
+            }
+        ];
+
+        const allModules = [
+            { id: 1, title: "Climate Change", description: "Understanding global warming, greenhouse effects, and climate action", icon: "🌡️", levels: 5, completed: 3, difficulty: "Intermediate", estimatedTime: "45 mins" },
+            { id: 2, title: "Biodiversity", description: "Exploring ecosystems, species conservation, and habitat protection", icon: "🦋", levels: 5, completed: 2, difficulty: "Beginner", estimatedTime: "40 mins" },
+            { id: 3, title: "Waste Management", description: "Reduce, reuse, recycle principles and waste segregation", icon: "♻️", levels: 5, completed: 4, difficulty: "Beginner", estimatedTime: "35 mins" },
+            { id: 4, title: "Water Conservation", description: "Water cycle, conservation techniques, and sustainable usage", icon: "💧", levels: 5, completed: 1, difficulty: "Intermediate", estimatedTime: "50 mins" },
+            { id: 5, title: "Energy & Sustainability", description: "Renewable energy, energy efficiency, and sustainable practices", icon: "⚡", levels: 5, completed: 2, difficulty: "Advanced", estimatedTime: "60 mins" },
+            { id: 6, title: "Sustainable Development", description: "SDGs, sustainable living, and future planning", icon: "🌍", levels: 5, completed: 0, difficulty: "Advanced", estimatedTime: "55 mins", locked: true }
+        ];
+
+        const sampleActionTasks = [
+            {id:1, title:"Plant a Tree", category:"Biodiversity", points:200, requirements:["Photo of planted tree", "GPS location", "Tree species identification"], difficulty:"Medium"},
+            {id:2, title:"Waste Audit", category:"Waste Management", points:150, requirements:["Daily waste log", "Photos of segregated waste", "Weight measurements"], difficulty:"Easy"},
+            {id:3, title:"Carbon Footprint Log", category:"Climate Change", points:180, requirements:["Transportation log", "Energy usage data", "Diet tracking"], difficulty:"Medium"},
+            {id:4, title:"Water Usage Monitor", category:"Water Conservation", points:160, requirements:["Daily water usage log", "Water-saving measures implemented", "Photo evidence"], difficulty:"Easy"},
+            {id:5, title:"Energy Efficiency Check", category:"Energy & Sustainability", points:190, requirements:["Home energy audit", "LED bulb conversion", "Usage reduction plan"], difficulty:"Medium"}
+        ];
+
+        const sampleBadges = [
+            {
+                id: "ECO-BDG-2025-00124",
+                title: "Water Warrior - Level 2",
+                description: "Completed 2 water conservation modules and 1 real-world task",
+                criteria: "Complete water conservation lessons and submit water-saving task",
+                issuer: "EcoLearn Platform",
+                dateEarned: "2025-09-10",
+                verified: true
+            },
+            {
+                id: "ECO-BDG-2025-00089",
+                title: "Green Guardian",
+                description: "Maintained a 7-day eco-action streak",
+                criteria: "Complete eco-actions for 7 consecutive days",
+                issuer: "EcoLearn Platform",
+                dateEarned: "2025-09-08",
+                verified: true
+            },
+            {
+                id: "ECO-BDG-2025-00156",
+                title: "Quiz Master",
+                description: "Scored 90%+ on 5 environmental quizzes",
+                criteria: "Achieve high scores on multiple module quizzes",
+                issuer: "EcoLearn Platform",
+                dateEarned: "2025-09-12",
+                verified: true
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                question: "What is the primary cause of global warming?",
+                options: ["Deforestation", "Greenhouse gas emissions", "Ocean pollution", "Volcanic eruptions"],
+                correct: 1,
+                explanation: "Greenhouse gas emissions from human activities are the primary driver of recent global warming."
+            },
+            {
+                question: "Which of these is NOT a renewable energy source?",
+                options: ["Solar power", "Wind energy", "Natural gas", "Hydroelectric power"],
+                correct: 2,
+                explanation: "Natural gas is a fossil fuel, while the others are renewable energy sources."
+            },
+            {
+                question: "What does the 3 R's principle stand for?",
+                options: ["Reduce, Reuse, Recycle", "Read, Write, Research", "Run, Rest, Repeat", "Rain, River, Resources"],
+                correct: 0,
+                explanation: "The 3 R's principle stands for Reduce, Reuse, Recycle - the key principles of waste management."
+            }
+        ];
+
+        let appState = {
+            currentScreen: "splash-screen",
+            currentRole: null,
+            currentUser: null,
+            quiz: { idx: 0, score: 0, responses: [] }
+        };
+
+        // Utility Functions
+        function select(el) { return document.querySelector(el); }
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(scr => scr.classList.remove('active'));
+            select("#" + id).classList.add("active");
+            appState.currentScreen = id;
+        }
+        function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+        // Toast notification
+        function showToast(message) {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--color-accent);
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                box-shadow: var(--shadow);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        }
+
+        // Add CSS for toast animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // UI Rendering Functions
+        function renderStudentHome(user) {
+            const modulesHTML = allModules.slice(0, 4).map((mod, i) => `
+                <div class="module-tile${mod.locked ? ' locked' : ''}" onclick="showLesson(${i})">
+                    <span class="module-icon">${mod.icon}</span>
+                    <h3>${mod.title}</h3>
+                    <div class="progress-bar"><div style="width:${mod.completed / mod.levels * 100}%"></div></div>
+                    <span class="difficulty">${mod.difficulty}</span>
+                    <span class="status">${mod.locked ? 'Locked' : `${mod.completed}/${mod.levels} Complete`}</span>
+                </div>
+            `).join('');
+
+            select("#app").innerHTML = `
+                <nav class="student-navbar">
+                    <span>📍 ${user.school}</span>
+                    <span>EcoPoints: <b>${user.ecoPoints}</b></span>
+                    <span class="streak">🔥 ${user.streak}-day streak</span>
+                    <button onclick="showBadges()">🏆 Badges</button>
+                </nav>
+                <header>
+                    <h2>Welcome, ${user.name}!</h2>
+                    <div class="progress-ring" title="Level: ${user.level}">${user.level}</div>
+                </header>
+                <section>
+                    <div class="recommended">💡 Recommended Next: <b>Biodiversity Module</b> - Learn about ecosystem conservation</div>
+                    <button onclick="showModuleCatalog()">📚 View All Modules</button>
+                </section>
+                <section>
+                    <h3>🚀 Quick Actions</h3>
+                    <button onclick="startQuiz()">🧠 Take Quiz</button>
+                    <button onclick="showTasks()">🌱 Action Tasks</button>
+                    <button onclick="showLeaderboards()">🏆 Leaderboards</button>
+                    <button onclick="showImpactDashboard()">📊 Impact Dashboard</button>
+                </section>
+                <section>
+                    <h3>📖 Your Progress</h3>
+                    <div class="modules-list">${modulesHTML}</div>
+                </section>
+            `;
+        }
+
+        function showBadges() {
+            const badgesHTML = sampleBadges.map(b => `
+                <div class="badge-card" onclick="showBadgeDetail('${b.id}')">
+                    <span class="badge-title">🏆 ${b.title}</span>
+                    <span class="badge-id">ID: ${b.id}</span>
+                    <span class="verified">✅ Verified</span>
+                </div>
+            `).join('');
+
+            select("#app").innerHTML = `
+                <header>
+                    <button onclick="goStudentHome()">← Back to Home</button>
+                    <h2>🏆 Badge Wallet</h2>
+                </header>
+                <div class="badges-list">${badgesHTML}</div>
+            `;
+        }
+
+        function showBadgeDetail(badgeId) {
+            const b = sampleBadges.find(x => x.id == badgeId);
+            select("#app").innerHTML = `
+                <header>
+                    <button onclick="showBadges()">← Back to Wallet</button>
+                    <h2>Badge Details</h2>
+                </header>
+                <div class="badge-detail">
+                    <h3>🏆 ${b.title} <span class="verified">✅ Verified</span></h3>
+                    <p>${b.description}</p>
+                    <ul>
+                        <li><b>📋 Criteria:</b> ${b.criteria}</li>
+                        <li><b>🏢 Issuer:</b> ${b.issuer}</li>
+                        <li><b>📅 Issued on:</b> ${b.dateEarned}</li>
+                        <li><b>🔑 Verification ID:</b> ${b.id}</li>
+                    </ul>
+                    <button onclick="shareResult('Badge: ${b.title}')">📱 Share Badge</button>
+                    <button onclick="goStudentHome()">🏠 Home</button>
+                </div>
+            `;
+        }
+
+        function showModuleCatalog() {
+            const mods = allModules.map((mod, i) => `
+                <div class="module-tile${mod.locked ? ' locked' : ''}" onclick="showLesson(${i})">
+                    <span class="module-icon">${mod.icon}</span>
+                    <h3>${mod.title}</h3>
+                    <p>${mod.description}</p>
+                    <span class="details">${mod.completed}/${mod.levels} Complete • ${mod.difficulty} • ${mod.estimatedTime}</span>
+                    ${mod.locked ? '<p style="color: red; margin-top: 8px;">🔒 Complete previous modules to unlock</p>' : ''}
+                </div>
+            `).join("");
+
+            select("#app").innerHTML = `
+                <header>
+                    <button onclick="goStudentHome()">← Back to Home</button>
+                    <h2>📚 Module Catalog</h2>
+                </header>
+                <section>
+                    <p>Complete interactive lessons across 6 progressive environmental topics. Each module includes lessons, quizzes, and real-world tasks.</p>
+                    <div class="modules-list">${mods}</div>
+                </section>
+            `;
+        }
+
+        function showLesson(idx) {
+            const lesson = allModules[idx];
+            if (lesson.locked) {
+                showToast("🔒 Complete previous modules first!");
+                return;
+            }
+
+            select("#app").innerHTML = `
+                <header>
+                    <button onclick="showModuleCatalog()">← Back to Modules</button>
+                    <h2>${lesson.icon} ${lesson.title}</h2>
+                </header>
+                <div class="lesson-content">
+                    <h3>📖 Topic: ${lesson.title}</h3>
+                    <p>${lesson.description}</p>
+                    <div class="media-placeholder">
+                        🎥 Interactive ${lesson.title} Video
+                        <br><br>
+                        📊 Interactive content, animations, and mini-games would appear here
+                        <br><br>
+                        💡 Key Learning Points:
+                        <br>• Understanding environmental challenges
+                        <br>• Practical solutions and actions
+                        <br>• Real-world case studies from India
+                    </div>
+                    <p><strong>💡 Learning Objectives:</strong></p>
+                    <ul>
+                        <li>Understand key concepts in ${lesson.title.toLowerCase()}</li>
+                        <li>Identify practical solutions and actions</li>
+                        <li>Apply knowledge to real-world scenarios</li>
+                    </ul>
+                    <button onclick="startQuiz()">🧠 Take Module Quiz</button>
+                    <button onclick="showTasks()">🌱 View Action Tasks</button>
+                </div>
+            `;
+        }
+
+        function showTasks() {
+            const tasksHTML = sampleActionTasks.map((task, i) => `
+                <div class="task-card" onclick="showTaskDetail(${i})">
+                    <h4>🌱 ${task.title}</h4>
+                    <span>📂 Category: ${task.category}</span>
+                    <span>⭐ Reward: +${task.points} Eco-Points</span>
+                    <span>📊 Difficulty: ${task.difficulty}</span>
+                </div>
+            `).join("");
+
+            select("#app").innerHTML = `
+                <header>
+                    <button onclick="goStudentHome()">← Back to Home</button>
+                    <h2>🌱 Action Tasks</h2>
+                </header>
+                <section>
+                    <p>Complete real-world environmental actions to earn Eco-Points and make a positive impact!</p>
+                    <div class="tasks-list">${tasksHTML}</div>
+                </section>
+            `;
+        }
+
+        function showTaskDetail(idx) {
+            const task = sampleActionTasks[idx];
+            const requirementsHTML = task.requirements.map(req => `<li>✅ ${req}</li>`).join('');
+
+            select("#app").innerHTML = `
+                <header>
+                    <button onclick="showTasks()">← Back to Tasks</button>
+                    <h2>🌱 ${task.title}</h2>
+                </header>
+                <div class="lesson-content">
+                    <h3>📋 Task Requirements:</h3>
+                    <ul>${requirementsHTML}</ul>
+                    <p><strong>📂 Category:</strong> ${task.category}</p>
+                    <p><strong>⭐ Reward:</strong> +${task.points} Eco-Points</p>
+                    <p><strong>📊 Difficulty:</strong> ${task.difficulty}</p>
+                    
+                    <div class="media-placeholder">
+                        📷 Upload Evidence Section
+                        <br><br>
+                        📸 Photo Upload (with geotag)
+                        <br>📝 Text Description
+                        <br>📍 Location Verification
+                        <br><br>
+                        💡 In a real app, this would have camera integration and GPS
+                    </div>
+                    
+                    <button onclick="submitTask(${idx})">📤 Submit Task Evidence</button>
+                    <button onclick="showTasks()">⬅️ Back to Tasks</button>
+                </div>
+            `;
+        }
+
+        function submitTask(idx) {
+            const task = sampleActionTasks[idx];
+            appState.currentUser.ecoPoints += task.points;
+            showToast(`🎉 +${task.points} Eco-Points earned! Great work on ${task.title}!`);
+            showToast("⏳ Sync pending - Your progress will be saved when online");
+            setTimeout(() => goStudentHome(), 2000);
+        }
+
+        function showLeaderboards() {
+            select("#app").innerHTML = `
+                <header>
+                    <button onclick="goStudentHome()">← Back to Home</button>
+                    <h2>🏆 Leaderboards</h2>
+                </header>
+                <nav>
+                    <button onclick="showIndividualLB()" class="active">👤 Individual</button>
+                    <button onclick="showClassLB()">👥 Class</button>
+                    <button onclick="showSchoolLB()">🏫 School</button>
+                    <button onclick="showInterSchoolLB()">🌍 Inter-School</button>
+                </nav>
+                <div id="lb-content"></div>
+            `;
+            showIndividualLB();
+        }
+
+        function showIndividualLB() {
+            updateActiveTab(0);
+            const dummy = [
+                {rank: 1, name:"Aarav Patel", points:1456, school:"DPS Mumbai", streak: 12},
+                {rank: 2, name:"Priya Sharma", points:1247, school:"Techno Main Salt Lake", streak: 7},
+                {rank: 3, name:"Kiran Singh", points:1198, school:"St. Xavier's Delhi", streak: 9},
+                {rank: 4, name:"Meera Gupta", points:1087, school:"DPS Kolkata", streak: 5},
+                {rank: 5, name:"Arjun Reddy", points:1056, school:"Narayana School", streak: 8}
+            ];
+            select("#lb-content").innerHTML = `
+                <h3>🏆 Top Environmental Champions</h3>
+                <table>
+                    <tr><th>Rank</th><th>Name</th><th>School</th><th>Eco-Points</th><th>Streak</th></tr>
+                    ${dummy.map(row =>
+                        `<tr ${row.name === 'Priya Sharma' ? 'style="background-color: rgba(74, 124, 89, 0.1);"' : ''}>
+                            <td>${row.rank}</td>
+                            <td>${row.name} ${row.name === 'Priya Sharma' ? '(You)' : ''}</td>
+                            <td>${row.school}</td>
+                            <td>${row.points}</td>
+                            <td>${row.streak} 🔥</td>
+                        </tr>`
+                    ).join("")}
+                </table>
+            `;
+        }
+
+        function showClassLB() {
+            updateActiveTab(1);
+            const dummy = [
+                {rank: 1, name:"Class 10A", points:8456, school:"Techno Main Salt Lake", students: 28},
+                {rank: 2, name:"Class 9B", points:7892, school:"DPS Kolkata", students: 32},
+                {rank: 3, name:"Class 11C", points:7234, school:"St. Xavier's", students: 26},
+                {rank: 4, name:"Class 10B", points:6789, school:"Modern School", students: 30},
+                {rank: 5, name:"Class 12A", points:6234, school:"DAV School", students: 25}
+            ];
+            select("#lb-content").innerHTML = `
+                <h3>👥 Top Performing Classes</h3>
+                <table>
+                    <tr><th>Rank</th><th>Class</th><th>School</th><th>Eco-Points</th><th>Students</th></tr>
+                    ${dummy.map(row =>
+                        `<tr ${row.name === 'Class 10A' ? 'style="background-color: rgba(74, 124, 89, 0.1);"' : ''}>
+                            <td>${row.rank}</td>
+                            <td>${row.name} ${row.name === 'Class 10A' ? '(Your Class)' : ''}</td>
+                            <td>${row.school}</td>
+                            <td>${row.points}</td>
+                            <td>${row.students}</td>
+                        </tr>`
+                    ).join("")}
+                </table>
+            `;
+        }
+
+        function showSchoolLB() {
+            updateActiveTab(2);
+            const dummy = [
+                {rank:1, name:"DPS Mumbai", points:45678, students:456, classes:18},
+                {rank:2, name:"Techno Main Salt Lake", points:42134, students:387, classes:15},
+                {rank:3, name:"St. Xavier's Delhi", points:38921, students:423, classes:17},
+                {rank:4, name:"DPS Kolkata", points:35678, students:398, classes:16},
+                {rank:5, name:"Narayana School", points:32456, students:445, classes:19}
+            ];
+            select("#lb-content").innerHTML = `
+                <h3>🏫 Top Eco-Friendly Schools</h3>
+                <table>
+                    <tr><th>Rank</th><th>School</th><th>Eco-Points</th><th>Students</th><th>Classes</th></tr>
+                    ${dummy.map(row=>
+                        `<tr ${row.name === 'Techno Main Salt Lake' ? 'style="background-color: rgba(74, 124, 89, 0.1);"' : ''}>
+                            <td>${row.rank}</td>
+                            <td>${row.name} ${row.name === 'Techno Main Salt Lake' ? '(Your School)' : ''}</td>
+                            <td>${row.points}</td>
+                            <td>${row.students}</td>
+                            <td>${row.classes}</td>
+                        </tr>`
+                    ).join("")}
+                </table>
+            `;
+        }
+
+        function showInterSchoolLB() {
+            updateActiveTab(3);
+            select("#lb-content").innerHTML = `
+                <h3>🌍 Current Inter-School Challenge</h3>
+                <div style="background: var(--color-orange); color: white; padding: 16px; border-radius: var(--radius); margin: 20px 0;">
+                    <h4>🍃 "Plastic-Free October" Challenge</h4>
+                    <p>📅 October 1-31, 2025 | ⏰ 15 days remaining</p>
+                    <p>🎯 Goal: Reduce single-use plastic consumption</p>
+                    <p>👥 1,247 participants from 23 schools</p>
+                </div>
+                <table>
+                    <tr><th>Rank</th><th>School</th><th>Points</th><th>Participants</th><th>Progress</th></tr>
+                    <tr><td>1</td><td>DPS Mumbai</td><td>2,345</td><td>67</td><td>🟢 95%</td></tr>
+                    <tr style="background-color: rgba(74, 124, 89, 0.1);"><td>2</td><td>Techno Main Salt Lake (You)</td><td>2,134</td><td>45</td><td>🟢 87%</td></tr>
+                    <tr><td>3</td><td>St. Xavier's Delhi</td><td>1,987</td><td>52</td><td>🟡 82%</td></tr>
+                    <tr><td>4</td><td>DPS Kolkata</td><td>1,856</td><td>39</td><td>🟡 78%</td></tr>
+                    <tr><td>5</td><td>Modern School</td><td>1,743</td><td>41</td><td>🟡 74%</td></tr>
+                </table>
+            `;
+        }
+
+        function updateActiveTab(index) {
+            const buttons = document.querySelectorAll('nav button');
+            buttons.forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+        }
+
+        function showImpactDashboard() {
+            select("#app").innerHTML = `
+                <header>
+                    <button onclick="goStudentHome()">← Back to Home</button>
+                    <h2>📊 Impact Dashboard</h2>
+                </header>
+                <section>
+                    <h3>🌍 Your Environmental Impact</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 20px 0;">
+                        <div style="background: var(--color-white); padding: 20px; border-radius: var(--radius); text-align: center; box-shadow: var(--shadow-card);">
+                            <div style="font-size: 2rem;">🌳</div>
+                            <h4>Trees Planted</h4>
+                            <p style="font-size: 2rem; color: var(--color-accent); margin: 8px 0;">12</p>
+                            <p style="font-size: 0.9rem; opacity: 0.8;">This month: +3</p>
+                        </div>
+                        <div style="background: var(--color-white); padding: 20px; border-radius: var(--radius); text-align: center; box-shadow: var(--shadow-card);">
+                            <div style="font-size: 2rem;">♻️</div>
+                            <h4>Waste Segregated</h4>
+                            <p style="font-size: 2rem; color: var(--color-accent); margin: 8px 0;">45 kg</p>
+                            <p style="font-size: 0.9rem; opacity: 0.8;">This month: +15 kg</p>
+                        </div>
+                        <div style="background: var(--color-white); padding: 20px; border-radius: var(--radius); text-align: center; box-shadow: var(--shadow-card);">
+                            <div style="font-size: 2rem;">🌱</div>
+                            <h4>CO₂ Reduced</h4>
+                            <p style="font-size: 2rem; color: var(--color-accent); margin: 8px 0;">127 kg</p>
+                            <p style="font-size: 0.9rem; opacity: 0.8;">This month: +34 kg</p>
+                        </div>
+                        <div style="background: var(--color-white); padding: 20px; border-radius: var(--radius); text-align: center; box-shadow: var(--shadow-card);">
+                            <div style="font-size: 2rem;">💧</div>
+                            <h4>Water Saved</h4>
+                            <p style="font-size: 2rem; color: var(--color-accent); margin: 8px 0;">890 L</p>
+                            <p style="font-size: 0.9rem; opacity: 0.8;">This month: +240 L</p>
+                        </div>
+                    </div>
+                    
+                    <h3>🏫 School-Wide Impact</h3>
+                    <div style="background: var(--color-white); padding: 20px; border-radius: var(--radius); margin: 20px 0; box-shadow: var(--shadow-card);">
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center;">
+                            <div>
+                                <h4>🌳 Trees Planted</h4>
+                                <p style="font-size: 1.5rem; color: var(--color-accent);">234</p>
+                            </div>
+                            <div>
+                                <h4>♻️ Waste Segregated</h4>
+                                <p style="font-size: 1.5rem; color: var(--color-accent);">1,245 kg</p>
+                            </div>
+                            <div>
+                                <h4>🌱 CO₂ Reduced</h4>
+                                <p style="font-size: 1.5rem; color: var(--color-accent);">3,456 kg</p>
+                            </div>
+                            <div>
+                                <h4>💧 Water Saved</h4>
+                                <p style="font-size: 1.5rem; color: var(--color-accent);">23,450 L</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="shareResult('My Environmental Impact: 12 trees planted, 127kg CO₂ reduced!')">📱 Share My Impact</button>
+                </section>
+            `;
+        }
+
+        function startQuiz() {
+            appState.quiz = {idx: 0, score: 0, responses: []};
+            showQuiz();
+        }
+
+        function showQuiz() {
+            if (appState.quiz.idx >= quizQuestions.length) {
+                return showQuizResult();
+            }
+            
+            const q = quizQuestions[appState.quiz.idx];
+            select("#app").innerHTML = `
+                <header>
+                    <button onclick="goStudentHome()">← Back to Home</button>
+                    <h2>🧠 Environmental Quiz</h2>
+                </header>
+                <div class="quiz-content">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <span style="background: var(--color-green-light); color: white; padding: 8px 16px; border-radius: 20px;">
+                            Question ${appState.quiz.idx + 1} of ${quizQuestions.length}
+                        </span>
+                    </div>
+                    <h3>${q.question}</h3>
+                    <ul>
+                        ${q.options.map((opt, i) => `<li>
+                            <button onclick="answerQuiz(${i})">${String.fromCharCode(65 + i)}. ${opt}</button>
+                        </li>`).join("")}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function answerQuiz(idx) {
+            const q = quizQuestions[appState.quiz.idx];
+            appState.quiz.responses.push(idx);
+            
+            if (idx === q.correct) {
+                appState.quiz.score++;
+                showToast("✅ Correct! +50 Eco-Points");
+            } else {
+                showToast("❌ Incorrect. " + q.explanation);
+            }
+            
+            appState.quiz.idx++;
+            setTimeout(() => showQuiz(), 1500);
+        }
+
+        function showQuizResult() {
+            const percentage = Math.round((appState.quiz.score / quizQuestions.length) * 100);
+            const pointsEarned = appState.quiz.score * 50;
+            appState.currentUser.ecoPoints += pointsEarned;
+            
+            let performance = "Keep Learning! 📚";
+            let color = "var(--color-red)";
+            if (percentage >= 80) {
+                performance = "Excellent! 🌟";
+                color = "var(--color-accent)";
+            } else if (percentage >= 60) {
+                performance = "Good Job! 👍";
+                color = "var(--color-orange)";
+            }
+
+            select("#app").innerHTML = `
+                <header>
+                    <button onclick="goStudentHome()">← Back to Home</button>
+                    <h2>🎉 Quiz Results</h2>
+                </header>
+                <div class="lesson-content" style="text-align: center;">
+                    <div style="font-size: 4rem; margin: 20px 0;">${percentage >= 80 ? '🏆' : percentage >= 60 ? '🥉' : '📚'}</div>
+                    <h3 style="color: ${color};">${performance}</h3>
+                    <div style="font-size: 2rem; margin: 20px 0; color: var(--color-accent);">
+                        ${appState.quiz.score} / ${quizQuestions.length}
+                    </div>
+                    <p style="font-size: 1.2rem; margin: 16px 0;">
+                        Score: ${percentage}% | Points Earned: +${pointsEarned}
+                    </p>
+                    
+                    <div style="background: var(--color-gray); padding: 20px; border-radius: var(--radius); margin: 20px 0;">
+                        <h4>📊 Performance Breakdown:</h4>
+                        ${quizQuestions.map((q, i) => `
+                            <p style="text-align: left; margin: 8px 0;">
+                                ${i + 1}. ${appState.quiz.responses[i] === q.correct ? '✅' : '❌'} ${q.question.substring(0, 50)}...
+                            </p>
+                        `).join('')}
+                    </div>
+                    
+                    <button onclick="startQuiz()">🔄 Retake Quiz</button>
+                    <button onclick="showModuleCatalog()">📚 More Lessons</button>
+                    <button onclick="goStudentHome()">🏠 Home</button>
+                </div>
+            `;
+        }
+
+        function shareResult(message) {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'EcoLearn Achievement',
+                    text: message,
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(message).then(() => {
+                    showToast("📋 Achievement copied to clipboard!");
+                });
+            }
+        }
+
+        function goStudentHome() {
+            renderStudentHome(appState.currentUser || users[0]);
+        }
+
+        // Startup Logic
+        function runApp() {
+            // Show splash screen for 2 seconds
+            delay(2000).then(() => {
+                showScreen("role-selection");
+                
+                // Add click handlers for role selection
+                const roleCards = document.querySelectorAll(".role-card");
+                roleCards.forEach(card => {
+                    card.onclick = () => {
+                        const role = card.dataset.role;
+                        appState.currentRole = role;
+                        
+                        if (role === "student") {
+                            appState.currentUser = users[0]; // Default to Priya Sharma
+                            showScreen("app");
+                            renderStudentHome(appState.currentUser);
+                            showToast("🎉 Welcome to EcoLearn! Start your environmental journey!");
+                        } else {
+                            // For other roles, show a coming soon message
+                            showToast(`🚧 ${role.charAt(0).toUpperCase() + role.slice(1)} dashboard coming soon!`);
+                            delay(1000).then(() => {
+                                // For demo purposes, still show student interface
+                                appState.currentUser = users[0];
+                                showScreen("app");
+                                renderStudentHome(appState.currentUser);
+                            });
+                        }
+                    };
+                });
+            });
+        }
+
+        // Make functions global for onclick handlers
+        window.showBadges = showBadges;
+        window.showBadgeDetail = showBadgeDetail;
+        window.showModuleCatalog = showModuleCatalog;
+        window.showLesson = showLesson;
+        window.showTasks = showTasks;
+        window.showTaskDetail = showTaskDetail;
+        window.submitTask = submitTask;
+        window.startQuiz = startQuiz;
+        window.answerQuiz = answerQuiz;
+        window.goStudentHome = goStudentHome;
+        window.showLeaderboards = showLeaderboards;
+        window.showIndividualLB = showIndividualLB;
+        window.showClassLB = showClassLB;
+        window.showSchoolLB = showSchoolLB;
+        window.showInterSchoolLB = showInterSchoolLB;
+        window.showImpactDashboard = showImpactDashboard;
+        window.shareResult = shareResult;
+
+        // Initialize app when page loads
+        window.onload = runApp;
+    </script>
+</body>
+</html>
